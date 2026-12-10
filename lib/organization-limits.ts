@@ -14,6 +14,8 @@ export type OrganizationUsage = {
   extraUsers: number;
   receiptsUsed: number;
   extraReceipts: number;
+  extraUserPen: number | null;
+  extraReceiptPen: number | null;
   isTrial: boolean;
   isActive: boolean;
   subscriptionEndsAt: string | null;

@@ -8,6 +8,8 @@ import { canAccessOrganization, getApiAuthContext } from '@/lib/api-auth-context
 import { canViewOrgPlanUsage } from '@/lib/portal-access';
 import type { OrganizationUsage } from '@/lib/organization-limits';
 import {
+  EXTRA_RECEIPT_PEN,
+  EXTRA_USER_PEN,
   extraCount,
   isTrialPlan,
   PAID_INCLUDED_RECEIPTS,
@@ -35,6 +37,8 @@ type EntitlementSnapshot = {
   maxReceipts: number | null;
   includedUsers: number | null;
   includedReceipts: number | null;
+  extraUserPen: number | null;
+  extraReceiptPen: number | null;
 };
 
 function limaPeriodKey(now = new Date()): { periodKey: string; year: number; month: number } {
@@ -52,13 +56,21 @@ function limaPeriodKey(now = new Date()): { periodKey: string; year: number; mon
   };
 }
 
-function readOptionalInt(value: unknown): number | null {
+function readOptionalNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
 function readLimit(limits: Record<string, unknown> | null | undefined, camel: string, snake: string): number | null {
   if (!limits) return null;
-  return readOptionalInt(limits[camel] ?? limits[snake]);
+  return readOptionalNumber(limits[camel] ?? limits[snake]);
+}
+
+function readExtraPrices(raw: unknown): { extraUserPen: number | null; extraReceiptPen: number | null } {
+  const prices = (raw ?? {}) as Record<string, unknown>;
+  return {
+    extraUserPen: readOptionalNumber(prices.extraUser ?? prices.extra_user),
+    extraReceiptPen: readOptionalNumber(prices.extraReceipt ?? prices.extra_receipt),
+  };
 }
 
 function fromSessionTenant(tenant: VirtualitiCustomer): EntitlementSnapshot {
@@ -74,6 +86,8 @@ function fromSessionTenant(tenant: VirtualitiCustomer): EntitlementSnapshot {
     maxReceipts: readLimit(limits, 'maxReceipts', 'max_receipts'),
     includedUsers: readLimit(limits, 'includedUsers', 'included_users'),
     includedReceipts: readLimit(limits, 'includedReceipts', 'included_receipts'),
+    extraUserPen: null,
+    extraReceiptPen: null,
   };
 }
 
@@ -86,6 +100,7 @@ async function resolveEntitlement(
     const entitlement = await getVouchekEntitlementForTenant(orgId);
     if (entitlement) {
       const limits = (entitlement.limits ?? {}) as Record<string, unknown>;
+      const extras = readExtraPrices(entitlement.extraPrices);
       return {
         planCode: entitlement.planCode ?? null,
         status: entitlement.status ?? null,
@@ -96,6 +111,8 @@ async function resolveEntitlement(
         maxReceipts: readLimit(limits, 'maxReceipts', 'max_receipts'),
         includedUsers: readLimit(limits, 'includedUsers', 'included_users'),
         includedReceipts: readLimit(limits, 'includedReceipts', 'included_receipts'),
+        extraUserPen: extras.extraUserPen,
+        extraReceiptPen: extras.extraReceiptPen,
       };
     }
   } catch {
@@ -247,6 +264,8 @@ export async function GET(
       extraUsers: isTrial ? 0 : extraCount(usersReserved, includedUsers),
       receiptsUsed,
       extraReceipts: isTrial ? 0 : extraCount(receiptsUsed, includedReceipts),
+      extraUserPen: isTrial ? null : (entitlement?.extraUserPen ?? EXTRA_USER_PEN),
+      extraReceiptPen: isTrial ? null : (entitlement?.extraReceiptPen ?? EXTRA_RECEIPT_PEN),
       isTrial,
       isActive: entitlement ? entitlement.isUsable && effective !== 'suspended' : true,
       subscriptionEndsAt: trialEndsAt,

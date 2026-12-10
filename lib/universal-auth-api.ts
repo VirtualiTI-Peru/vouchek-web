@@ -24,6 +24,12 @@ export type UaEntitlementLimits = {
   includedReceipts?: number | null;
 };
 
+export type UaExtraPrices = {
+  extraClient?: number | null;
+  extraUser?: number | null;
+  extraReceipt?: number | null;
+};
+
 export type UaApplicationTenant = {
   applicationId: string;
   applicationName?: string;
@@ -35,6 +41,7 @@ export type UaApplicationTenant = {
   trialStartsAt?: string | null;
   trialEndsAt?: string | null;
   limits?: UaEntitlementLimits | null;
+  extraPrices?: UaExtraPrices | null;
 };
 
 function getUniversalAuthApiBaseUrl(): string {

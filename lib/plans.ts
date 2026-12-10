@@ -3,7 +3,9 @@ export type PlanTier = 'trial' | 'standard' | string;
 export const PAID_INCLUDED_USERS = 5;
 /** Fallback only when Universal Auth does not send included/max receipts. */
 export const PAID_INCLUDED_RECEIPTS = 6000;
+/** Fallback if Universal Auth extra_prices.extraUser is missing. Catalog: 007_plan_extra_prices.sql */
 export const EXTRA_USER_PEN = 8;
+/** Fallback if Universal Auth extra_prices.extraReceipt is missing. Catalog: 007_plan_extra_prices.sql */
 export const EXTRA_RECEIPT_PEN = 0.023;
 export const STANDARD_FEE_PEN = 109;
 

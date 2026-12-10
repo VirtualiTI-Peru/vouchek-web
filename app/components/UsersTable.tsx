@@ -739,7 +739,7 @@ export default function UsersTable({
         open={extraConfirmOpen}
         onOpenChange={setExtraConfirmOpen}
         title="Usuario adicional"
-        description={`Este usuario se sumará a la próxima factura (S/ ${EXTRA_USER_PEN} + IGV).`}
+        description={`Este usuario se sumará a la próxima factura (S/ ${usage?.extraUserPen ?? EXTRA_USER_PEN} + IGV).`}
         onAccept={() => setCreateUserModalOpen(true)}
       />
 

@@ -75,7 +75,10 @@ export default function OrganizationUsageWidget({ usage }: Props) {
 
         {!usage.isTrial ? (
           <p className="text-xs text-default-500">
-            * Usuarios y recibos adicionales serán incluidos en su próxima factura.
+            * Usuarios y recibos adicionales se incluyen en la próxima factura
+            {usage.extraUserPen != null || usage.extraReceiptPen != null
+              ? ` (S/ ${usage.extraUserPen ?? '—'} /usuario, S/ ${usage.extraReceiptPen ?? '—'} /recibo, sin IGV).`
+              : '.'}
           </p>
         ) : (
           <p className="text-xs text-default-500">
